@@ -12,7 +12,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicyName, policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:5174")
+        policy.WithOrigins(
+        "http://localhost:5173",
+        "http://localhost:5174", 
+        "https://witty-coast-08a7c1a03.4.azurestaticapps.net"
+        )
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
