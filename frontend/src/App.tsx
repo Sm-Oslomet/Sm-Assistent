@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-
+import { useMsal } from "@azure/msal-react"; // smOslomet
+import { InteractionStatus} from "@azure/msal-browser";
+import { msalInstance, loginRequest } from "./auth/msalConfig"; // smOslomet
 type Role = "user" | "assistant";
 
 type ApiMessage = { role: "user" | "assistant"; content: string };
@@ -42,11 +44,31 @@ async function askBackend(req: ChatRequest): Promise<string> {
         );
     }
 
+    // Sm-Oslomet
+    let account = msalInstance.getActiveAccount();
+
+    if (!account) {
+        const accounts = msalInstance.getAllAccounts();
+        if (accounts.length === 0) {
+            throw new Error("User not authenticated");
+        }
+        account = accounts[0];
+        msalInstance.setActiveAccount(account);
+    }
+
+    const tokenResponse = await msalInstance.acquireTokenSilent({
+        scopes: loginRequest.scopes,
+        account
+    });
+
+    const accessToken = tokenResponse.accessToken;
+
     const res = await fetch(`${base}/api/Chat`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
+            Authorization: `Bearer ${accessToken}`
         },
         body: JSON.stringify(req),
     });
@@ -61,6 +83,23 @@ async function askBackend(req: ChatRequest): Promise<string> {
 }
 
 export default function App() {
+    // sm-Oslomet
+    const { instance, accounts, inProgress } = useMsal();
+
+    useEffect(() => {
+
+        if (inProgress !== InteractionStatus.None) {
+            return;
+        }
+
+        if (accounts.length === 0) {
+            instance.loginRedirect(loginRequest);
+        } else {
+            instance.setActiveAccount(accounts[0]);
+        }
+
+    }, [accounts, inProgress, instance]);
+
     const isDesktop = useIsDesktop();
 
     const [messages, setMessages] = useState<Message[]>([]);
@@ -174,10 +213,10 @@ export default function App() {
                             </div>
                         </div>
                     </div>
-
-                    <button style={styles.iconBtn} title="Profil">
-                        <span style={{ fontSize: 16 }}>👤</span>
-                    </button>
+                    {/* Sm-Oslomet*/}
+                    <div style = {{ fontSize: 13, fontWeight: 600}}>
+                        {accounts.length > 0 ? `Velkommen ${accounts[0].name}` : ""}
+                    </div>
                 </div>
 
                 {/* Content */}

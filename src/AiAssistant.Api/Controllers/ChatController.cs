@@ -1,10 +1,12 @@
 using AiAssistant.Api.Contracts;
 using AiAssistant.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization; // for autetnsiering
 
 namespace AiAssistant.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public sealed class ChatController : ControllerBase
 {

@@ -2,10 +2,17 @@ using AiAssistant.Api.Utils;
 using AiAssistant.Api.Infrastructure.Llm;
 using AiAssistant.Api.Infrastructure.Search;
 using AiAssistant.Api.Services;
+// to linjer lagt til for autentisering
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Identity.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+// To linjer lagt til for autentisaring
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+builder.Services.AddAuthorization();
+
 var corsPolicyName = "Frontend";
 
 builder.Services.AddCors(options =>
@@ -48,6 +55,10 @@ app.UseSwaggerUI(c =>
 app.UseHttpsRedirection();
 
 app.UseCors(corsPolicyName);
+
+// To linjer lagt til for autentisering
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
